@@ -164,11 +164,12 @@ export default function AnnonceDetailPage() {
   useEffect(() => {
     const lat = bien?.localisation?.latitude;
     const lng = bien?.localisation?.longitude;
-    if (lat == null || lng == null) { setAdresseGps(''); return; }
+    // Position déduite du quartier (plan 1.4) : son « adresse » ne dirait rien du bien.
+    if (lat == null || lng == null || bien?.localisation?.position_approximative) { setAdresseGps(''); return; }
     getGeocoding.reverse(Number(lat), Number(lng))
       .then(res => setAdresseGps(res.adresse))
       .catch(() => setAdresseGps(''));
-  }, [bien?.localisation?.latitude, bien?.localisation?.longitude]);
+  }, [bien?.localisation?.latitude, bien?.localisation?.longitude, bien?.localisation?.position_approximative]);
 
   // Lot 7 : même comptage que la file de modération et l'API (bien + pièces, sans doublon).
   const allPhotos: any[] = bien ? photosDuBien(bien) : [];
@@ -558,7 +559,14 @@ export default function AnnonceDetailPage() {
                 </div>
                 <div className="detail-info-row">
                   <span>GPS</span>
-                  <strong>{Number(bien.localisation.latitude).toFixed(5)}, {Number(bien.localisation.longitude).toFixed(5)}</strong>
+                  <strong style={{ textAlign: 'right' }}>
+                    {Number(bien.localisation.latitude).toFixed(5)}, {Number(bien.localisation.longitude).toFixed(5)}
+                    {bien.localisation.position_approximative && (
+                      <span style={{ display: 'block', fontWeight: 500, fontSize: 12, color: 'var(--c-muted)' }}>
+                        Position approximative (centre du quartier ou de la ville)
+                      </span>
+                    )}
+                  </strong>
                 </div>
                 {adresseGps && (
                   <div className="detail-info-row">

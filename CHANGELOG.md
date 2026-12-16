@@ -5,6 +5,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Ajouté (position des biens, recette du 08/12)
+- Détail d'une annonce : « Position approximative (centre du quartier ou de la ville) » sous le GPS quand le bien n'a pas de vraie position GPS ; la ligne « Adresse (GPS) », trompeuse dans ce cas, est masquée. Nécessite immo-backend #65.
+
 ### Corrigé (connexion, recette du 08/12)
 - La connexion envoie `espace: 'admin'` : le serveur refuse un compte qui n'est pas de l'équipe avant tout envoi de SMS (A-00). Nécessite immo-backend #64.
 - Champs de connexion : textes d'exemple neutres au lieu de « admin@refuge-immo.com » et « •••••••• », qui faisaient croire à des champs déjà remplis.
