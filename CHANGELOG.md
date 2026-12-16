@@ -5,6 +5,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Corrigé (vidéo des salles et guesthouses, recette du 16/12)
+- « Modifier » une salle de fêtes ou une guesthouse affiche la section « Vidéo du bien » (ajout, remplacement, retrait), comme pour un bien classique. Masquée quand la modification part en validation, comme les photos.
+
 ### Corrigé (vidéo des annonces, recette du 10/12)
 - Lecture : la CSP de `vercel.json` n'avait pas de `media-src`, le navigateur bloquait les vidéos hébergées chez Supabase. Ajout de `media-src 'self' https: blob:`.
 
