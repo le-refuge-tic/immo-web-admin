@@ -5,6 +5,12 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Corrigé (vidéo des salles et guesthouses, recette du 16/12)
+- « Modifier » une salle de fêtes ou une guesthouse affiche la section « Vidéo du bien » (ajout, remplacement, retrait), comme pour un bien classique. Masquée quand la modification part en validation, comme les photos.
+
+### Corrigé (vidéo des annonces, recette du 10/12)
+- Lecture : la CSP de `vercel.json` n'avait pas de `media-src`, le navigateur bloquait les vidéos hébergées chez Supabase. Ajout de `media-src 'self' https: blob:`.
+
 ### Ajouté (lot 11 — prix cash des terrains)
 - Terrain en vente : « Prix normal (paiement échelonné) » obligatoire et « Prix si paiement cash » facultatif (au moins 100 F, inférieur au prix normal), avec la réduction en direct (« soit −12 % / −300 000 F »), à la publication par le commercial et dans la modification d'une annonce. Le récapitulatif de publication et la fiche d'annonce affichent les deux prix côte à côte, sans mention de promotion.
 - Avant, le formulaire commercial rangeait le prix cash dans `prix_promo` (« Prix promo (prix cash) »). Il envoie maintenant `prix_cash` ; les anciens brouillons sont repris (clé `prixPromo` lue comme prix cash).

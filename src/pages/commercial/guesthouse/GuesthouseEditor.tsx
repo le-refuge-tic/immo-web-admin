@@ -10,11 +10,12 @@ import EtapeLocalisation from './EtapeLocalisation'
 import EtapeTarif from './EtapeTarif'
 import EtapeRegles from './EtapeRegles'
 import EditeurPhotos, { type PhotoBien } from './EditeurPhotos'
+import EditeurVideo from './EditeurVideo'
 import { useConfirm } from '../../../shared/dialogues/useConfirm'
 import ConversionClassique from '../formulaire-dedie/ConversionClassique'
 
 type Props = {
-  bien: Parameters<typeof depuisBien>[0] & { id: number; type: string; details_guesthouse?: unknown; photos?: PhotoBien[]; modification_en_attente?: unknown }
+  bien: Parameters<typeof depuisBien>[0] & { id: number; type: string; details_guesthouse?: unknown; photos?: PhotoBien[]; video_url?: string | null; modification_en_attente?: unknown }
   /** Commercial sur un bien déjà approuvé : lecture seule (règle existante). */
   isLocked: boolean
   onBack: () => void
@@ -115,6 +116,7 @@ export default function GuesthouseEditor({ bien, isLocked, onBack, enValidation 
         <EtapeTarif form={form} maj={maj} />
         <EtapeRegles form={form} maj={maj} groupes={groupes} erreur={erreurEquipements} reessayer={() => setEssai(n => n + 1)} />
         {!enValidation && <EditeurPhotos bienId={bien.id} photos={photos} setPhotos={setPhotos} />}
+        {!enValidation && <EditeurVideo bienId={bien.id} videoUrl={bien.video_url} />}
       </fieldset>
 
       {!isLocked && (

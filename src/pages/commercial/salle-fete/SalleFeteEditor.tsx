@@ -9,6 +9,7 @@ import { PHOTOS_MIN } from '../guesthouse/guesthouseForm'
 import EtapeIdentite from '../guesthouse/EtapeIdentite'
 import EtapeLocalisation from '../guesthouse/EtapeLocalisation'
 import EditeurPhotos, { type PhotoBien } from '../guesthouse/EditeurPhotos'
+import EditeurVideo from '../guesthouse/EditeurVideo'
 import EtapeTarif from './EtapeTarif'
 import EtapeRegles from './EtapeRegles'
 import { depuisBien, manquesEtape, payloadEdition, TEXTES_IDENTITE, type SalleFeteForm } from './salleFeteForm'
@@ -16,7 +17,7 @@ import { useConfirm } from '../../../shared/dialogues/useConfirm'
 import ConversionClassique from '../formulaire-dedie/ConversionClassique'
 
 type Props = {
-  bien: Parameters<typeof depuisBien>[0] & { id: number; type: string; photos?: PhotoBien[]; modification_en_attente?: unknown }
+  bien: Parameters<typeof depuisBien>[0] & { id: number; type: string; photos?: PhotoBien[]; video_url?: string | null; modification_en_attente?: unknown }
   /** Commercial sur un bien déjà approuvé : lecture seule (règle existante). */
   isLocked: boolean
   onBack: () => void
@@ -123,6 +124,7 @@ export default function SalleFeteEditor({ bien, isLocked, onBack, enValidation =
         <EtapeRegles form={form} maj={maj} evenements={evenements} erreurEvenements={erreurEvenements}
           groupes={groupes} erreurEquipements={erreurEquipements} reessayer={() => setEssai(n => n + 1)} />
         {!enValidation && <EditeurPhotos bienId={bien.id} photos={photos} setPhotos={setPhotos} />}
+        {!enValidation && <EditeurVideo bienId={bien.id} videoUrl={bien.video_url} />}
       </fieldset>
 
       {!isLocked && (
