@@ -18,8 +18,9 @@ export const rememberDeviceToken = (data: { device_token?: unknown } | null | un
 };
 
 export const postAuth = {
+  // espace 'admin' : le serveur refuse un compte non staff avant tout envoi d'OTP.
   login:   (payload: any) =>
-    axios.post(`${BASE}/auth/login`, { ...payload, device_token: getDeviceToken() }).then(r => r.data),
+    axios.post(`${BASE}/auth/login`, { ...payload, device_token: getDeviceToken(), espace: 'admin' }).then(r => r.data),
   verifyOtp: (session_token: string, code: string) =>
     axios.post(`${BASE}/auth/otp/verify`, { session_token, code }).then(r => {
       rememberDeviceToken(r.data);

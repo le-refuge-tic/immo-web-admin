@@ -142,7 +142,7 @@ export default function LoginPage() {
               <EmailInput
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@refuge-immo.com"
+                placeholder="prenom.nom@exemple.com"
                 autoFocus
                 className="lp-input"
                 {...vConnexion.propsChamp('email')}
@@ -159,7 +159,7 @@ export default function LoginPage() {
                   type={showPwd ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
+                  placeholder="Votre mot de passe"
                   maxLength={128}
                   autoComplete="current-password"
                   className="lp-input"

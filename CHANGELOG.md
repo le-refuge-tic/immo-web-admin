@@ -5,6 +5,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Corrigé (connexion, recette du 08/12)
+- La connexion envoie `espace: 'admin'` : le serveur refuse un compte qui n'est pas de l'équipe avant tout envoi de SMS (A-00). Nécessite immo-backend #64.
+- Champs de connexion : textes d'exemple neutres au lieu de « admin@refuge-immo.com » et « •••••••• », qui faisaient croire à des champs déjà remplis.
+
 ### Corrigé (vidéo des salles et guesthouses, recette du 16/12)
 - « Modifier » une salle de fêtes ou une guesthouse affiche la section « Vidéo du bien » (ajout, remplacement, retrait), comme pour un bien classique. Masquée quand la modification part en validation, comme les photos.
 
