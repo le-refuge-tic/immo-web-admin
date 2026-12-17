@@ -360,11 +360,14 @@ export default function AnnonceDetailPage() {
             <div className="detail-no-photo">Aucune photo disponible</div>
           )}
 
-          {/* Vidéo */}
+          {/* Vidéo : WebM en priorité, MP4 en secours (navigateurs sans VP9) */}
           {bien.video_url && (
             <div className="detail-section">
               <div className="detail-section-title">Vidéo</div>
-              <video className="detail-video" src={bien.video_url} controls preload="metadata" />
+              <video key={bien.video_url} className="detail-video" controls preload="metadata">
+                {bien.video_webm_url && <source src={bien.video_webm_url} type={'video/webm; codecs="vp9, opus"'} />}
+                <source src={bien.video_url} type="video/mp4" />
+              </video>
             </div>
           )}
 
