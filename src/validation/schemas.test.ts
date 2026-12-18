@@ -43,12 +43,14 @@ describe('schémas de l’administration (lot 15)', () => {
     expect(champsEnErreur(valider(schemaBonus, { montant: '-5', motif: 'Bravo' }))).toEqual(['montant'])
   })
 
-  it('frais : visite 0 à 100 000, modération 0 à 999 999', () => {
+  it('frais : tarif configuré de 0 à 100 000 ; à la modération, 500 ou 1 000 seulement', () => {
     expect(valider(schemaFraisVisite, { montant: '0' }).ok).toBe(true)
     expect(valider(schemaFraisVisite, { montant: '100001' }).ok).toBe(false)
     expect(valider(schemaFraisVisite, { montant: '' }).ok).toBe(false)
-    expect(valider(schemaFraisModeration, { frais: '2000' })).toEqual({ ok: true, data: { frais: 2000 } })
-    expect(valider(schemaFraisModeration, { frais: '1000000' }).ok).toBe(false)
+    expect(valider(schemaFraisModeration, { frais: '500' })).toEqual({ ok: true, data: { frais: 500 } })
+    expect(valider(schemaFraisModeration, { frais: '1000' })).toEqual({ ok: true, data: { frais: 1000 } })
+    expect(valider(schemaFraisModeration, { frais: '750' }).ok).toBe(false)
+    expect(valider(schemaFraisModeration, { frais: '2000' }).ok).toBe(false)
   })
 
   it('motif de refus : 5 à 500 caractères', () => {
