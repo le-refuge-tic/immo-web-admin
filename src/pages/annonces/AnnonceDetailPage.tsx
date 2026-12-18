@@ -130,7 +130,7 @@ export default function AnnonceDetailPage() {
   const [action, setAction]     = useState<DecisionTexte | null>(null);
   const [erreurDecision, setErreurDecision] = useState('');
   const { confirmer } = useConfirm();
-  const [fraisVisite, setFraisVisite] = useState('0');
+  const [fraisVisite, setFraisVisite] = useState('500');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   // Édition proprietaire_info (super admin uniquement)
@@ -148,7 +148,7 @@ export default function AnnonceDetailPage() {
     getAdminBien.byId(Number(id))
       .then(data => {
         setBien(data);
-        setFraisVisite(String(data.frais_visite ?? 0));
+        setFraisVisite(Number(data.frais_visite) === 1000 ? '1000' : '500');
         const pi = data.amenites?.proprietaire_info;
         if (pi) {
           setPropPrenom(pi.prenom ?? '');
@@ -188,7 +188,7 @@ export default function AnnonceDetailPage() {
       await patchAdminBien.moderate(bien.id, { statut_moderation: statut, ...extra });
       const updated = await getAdminBien.byId(bien.id);
       setBien(updated);
-      setFraisVisite(String(updated.frais_visite ?? 0));
+      setFraisVisite(Number(updated.frais_visite) === 1000 ? '1000' : '500');
       setAction(null);
       showToast(MODERATION_LABELS[statut] ?? 'Statut mis à jour.', statut === 'rejete' ? 'error' : statut === 'conditionnel' ? 'info' : 'success');
     } catch (err) {
@@ -229,7 +229,7 @@ export default function AnnonceDetailPage() {
   async function handleApprove() {
     const ok = await confirmer({
       titre: `Approuver et publier le bien n° ${bien.id} ?`,
-      message: `L’annonce sera visible de tous, avec des frais de visite de ${Number(fraisVisite || 0).toLocaleString('fr-FR')} FCFA. L’auteur est prévenu.`,
+      message: `L’annonce sera visible de tous, avec des frais de visite de ${Number(fraisVisite).toLocaleString('fr-FR')} FCFA. L’auteur est prévenu.`,
       confirmer: 'Approuver et publier',
     });
     if (!ok) return;
@@ -239,7 +239,7 @@ export default function AnnonceDetailPage() {
       await patchAdminBien.moderate(bien.id, { statut_moderation: 'approuve', frais_visite: Number(fraisVisite) });
       const updated = await getAdminBien.byId(bien.id);
       setBien(updated);
-      setFraisVisite(String(updated.frais_visite ?? 0));
+      setFraisVisite(Number(updated.frais_visite) === 1000 ? '1000' : '500');
       setAction(null);
       showToast('Bien approuvé et publié.');
     } catch (err) {
@@ -488,7 +488,20 @@ export default function AnnonceDetailPage() {
               </div>
               <div className="detail-info-row">
                 <span>Frais de visite</span>
-                <strong>{fraisVisite} FCFA</strong>
+                {/* Décision D7 : l'admin choisit 500 ou 1 000 FCFA avant d'approuver. */}
+                {canModerate && bien.statut_moderation !== 'approuve' ? (
+                  <select
+                    aria-label="Tarif des frais de visite"
+                    value={fraisVisite}
+                    onChange={e => setFraisVisite(e.target.value)}
+                    disabled={saving}
+                  >
+                    <option value="500">500 FCFA — promotionnel</option>
+                    <option value="1000">1 000 FCFA — normal</option>
+                  </select>
+                ) : (
+                  <strong>{Number(fraisVisite).toLocaleString('fr-FR')} FCFA</strong>
+                )}
               </div>
               {bien.details_maison && (
                 <>
