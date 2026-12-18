@@ -7,6 +7,7 @@ import PortefeuilleCard from './PortefeuilleCard';
 import HistoriquePortefeuilleCard from './HistoriquePortefeuilleCard';
 import BiensMap from './BiensMap';
 import Skeleton from '../../components/Skeleton';
+import { estCreneauExpire } from '../../utils/creneauExpire';
 
 const TYPE_LABEL: Record<string, string> = {
   chambre_salon: 'Chambre-Salon', entree_coucher: 'Entrée-Coucher',
@@ -60,7 +61,7 @@ export default function CommercialDashboardPage() {
   const enVerif    = biens.filter(b => b.statut_moderation === 'en_attente').length;
   const published  = biens.filter(b => b.statut_moderation === 'approuve').length;
   const totalViews = biens.reduce((acc, b) => acc + (b.nb_consultations ?? 0), 0);
-  const pending    = visites.filter(v => v.statut === 'en_attente').length;
+  const pending    = visites.filter(v => v.statut === 'en_attente' && !estCreneauExpire(v)).length;
   const confirmed  = visites.filter(v => v.statut === 'confirmee').length;
   const totalV     = visites.length;
   const effectuees = visites.filter(v => v.statut === 'effectuee').length;
@@ -294,7 +295,7 @@ export default function CommercialDashboardPage() {
           {!loading && recentVisites.length > 0 && (
             <div style={{ marginTop: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               {recentVisites.map((v: any) => {
-                const b = VISIT_BADGE[v.statut] ?? { label: v.statut, cls: 'badge-pending' };
+                const b = estCreneauExpire(v) ? { label: 'Créneau expiré', cls: 'badge-danger' } : VISIT_BADGE[v.statut] ?? { label: v.statut, cls: 'badge-pending' };
                 return (
                   <div key={v.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                     <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.7)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>

@@ -45,9 +45,10 @@ export const schemaFraisVisite = z.object({
   montant: zNombre({ min: 0, max: 100_000, libelle: 'Le tarif' }),
 })
 
-/** Frais de visite fixés à l'approbation d'un bien (`ModerateBienDto.frais_visite` ≥ 0). */
+/** Frais de visite fixés à l'approbation d'un bien : 500 ou 1 000 FCFA (décision D7). */
 export const schemaFraisModeration = z.object({
-  frais: zNombre({ min: 0, max: 999_999, libelle: 'Les frais' }),
+  frais: zNombre({ min: 500, max: 1000, libelle: 'Les frais' })
+    .refine(v => v === 500 || v === 1000, 'Choisissez 500 ou 1 000 FCFA.'),
 })
 
 /** Validation d'une demande de mise en gestion (date de début, échéance, loyers prépayés). */

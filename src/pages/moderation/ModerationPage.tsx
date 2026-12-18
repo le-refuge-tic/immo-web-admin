@@ -9,7 +9,7 @@ import ModificationsEnAttente from './ModificationsEnAttente';
 import { MOTIFS_REFUS, TYPE_LABELS, formatPrix, auteurNom, blocageApprobation } from './moderationChecks';
 import { suffixeUnite } from '../../utils/prix';
 import { apiMessage } from '../../utils/apiMessage';
-import { ErreurChamp, NumberInput } from '../../shared/saisie/champs';
+import { ErreurChamp } from '../../shared/saisie/champs';
 import { idErreur, useValidation } from '../../shared/saisie/validation';
 import { schemaFraisModeration, schemaMotifRefus } from '../../validation/schemas';
 
@@ -32,7 +32,7 @@ function ModerationModal({
   onDone: () => void;
 }) {
   // Pré-rempli avec les frais déjà saisis par l'auteur, s'il y en a.
-  const [fraisVisite, setFraisVisite] = useState(bien.frais_visite != null ? String(bien.frais_visite) : '');
+  const [fraisVisite, setFraisVisite] = useState(Number(bien.frais_visite) === 1000 ? '1000' : '500');
   const [motif, setMotif]             = useState('');
   const [loading, setLoading]         = useState(false);
   const [error, setError]             = useState('');
@@ -45,7 +45,7 @@ function ModerationModal({
     return () => document.removeEventListener('keydown', handleEscape);
   }, [onClose]);
 
-  // Lot 15 : approbation → frais (0 à 999 999) ; refus → motif (5 à 500 caractères).
+  // Approbation → tarif de visite (500 ou 1 000 FCFA) ; refus → motif (5 à 500 caractères).
   const vFrais = useValidation('mod', schemaFraisModeration, { frais: fraisVisite });
   const vMotif = useValidation('mod', schemaMotifRefus, { motif });
   const erreurs = isApprove ? vFrais.erreurs : vMotif.erreurs;
@@ -103,7 +103,7 @@ function ModerationModal({
         </div>
         <div className="immo-modal-sub">
           {isApprove
-            ? 'Entrez le montant des frais de visite (FCFA) que le client devra payer pour visiter ce bien. Mettez 0 si la visite est gratuite.'
+            ? 'Choisissez le tarif de visite que le client devra payer pour visiter ce bien.'
             : 'Expliquez pourquoi cette annonce est rejetée. Le propriétaire recevra ce motif.'}
         </div>
 
@@ -121,29 +121,17 @@ function ModerationModal({
           {isApprove ? (
             <div className="immo-form-field">
               <label className="immo-form-label" htmlFor="mod-frais">Frais de visite (FCFA) *</label>
-              <div style={{ position: 'relative' }}>
-                <NumberInput milliers
+              <select
                   className="immo-form-input"
-                  min={0}
-                  max={999999}
-                  placeholder="ex : 2000"
                   value={fraisVisite}
                   onChange={e => setFraisVisite(e.target.value)}
-                  autoFocus
-                  style={{ paddingRight: 52 }}
                   {...vFrais.propsChamp('frais')}
-                />
-                <span style={{
-                  position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)',
-                  fontSize: 11, fontWeight: 600, color: 'var(--c-muted)',
-                }}>FCFA</span>
-              </div>
+                  autoFocus
+                >
+                  <option value="500">500 FCFA — tarif promotionnel</option>
+                  <option value="1000">1 000 FCFA — tarif normal</option>
+                </select>
               <ErreurChamp id={idErreur('mod', 'frais')} message={erreurs.frais} />
-              {fraisVisite && Number(fraisVisite) === 0 && (
-                <div style={{ fontSize: 11, color: 'var(--c-muted)', marginTop: 4 }}>
-                  Visite gratuite — le client ne paiera rien.
-                </div>
-              )}
             </div>
           ) : (
             <div className="immo-form-field">
