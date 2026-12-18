@@ -68,6 +68,21 @@ const MOD_BADGE: any = {
 };
 
 const LIMIT = 12;
+const DELAI_RECHERCHE_MS = 300;
+
+/** Types de la base : le filtre est appliqué par le serveur, sur toutes les pages. */
+const TYPE_FILTER = [
+  { key: '',              label: 'Tous' },
+  { key: 'appart_vide',   label: 'Appartement / chambre' },
+  { key: 'appart_meuble', label: 'Meublé' },
+  { key: 'maison',        label: 'Maison' },
+  { key: 'terrain',       label: 'Terrain' },
+  { key: 'guesthouse',    label: 'Guesthouse' },
+  { key: 'salle_fete',    label: 'Salle de fêtes' },
+];
+
+// Bien en attente dont les photos ne sont pas toutes arrivées : il n'entre pas en modération.
+const BADGE_PHOTOS_EN_COURS = { label: 'PHOTOS EN COURS', bg: '#475569', color: '#fff', shadow: 'rgba(71,85,105,0.35)' };
 
 export default function AnnoncesPage() {
   const navigate                         = useNavigate();
@@ -78,6 +93,13 @@ export default function AnnoncesPage() {
   const [loading, setLoading]            = useState(false);
   const [filterStatut, setFilterStatut]  = useState('');
   const [filterType, setFilterType]      = useState('');
+  const [recherche, setRecherche]        = useState('');
+
+  // La recherche part au serveur après une courte pause de frappe.
+  useEffect(() => {
+    const t = setTimeout(() => { setRecherche(search.trim()); setPage(1); }, DELAI_RECHERCHE_MS);
+    return () => clearTimeout(t);
+  }, [search]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -86,13 +108,15 @@ export default function AnnoncesPage() {
         page,
         limit: LIMIT,
         statut_moderation: filterStatut || undefined,
+        type: filterType || undefined,
+        search: recherche || undefined,
       });
       setBiens(res.data);
       setTotal(res.total);
     } finally {
       setLoading(false);
     }
-  }, [page, filterStatut]);
+  }, [page, filterStatut, filterType, recherche]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -100,24 +124,15 @@ export default function AnnoncesPage() {
 
   function handleStatutChange(s: string) {
     setFilterStatut(s);
-    setFilterType('');
     setPage(1);
   }
 
-  // Types présents dans les biens chargés sur cette page
-  const typeOptions = [...new Set(
-    biens.map((b: any) => b.amenites?.sous_type ?? b.type).filter(Boolean)
-  )].map(t => ({ key: t, label: TYPE_NAME[t] ?? t }));
+  function handleTypeChange(t: string) {
+    setFilterType(t);
+    setPage(1);
+  }
 
-  const displayed = biens
-    .filter((b: any) => !filterType || (b.amenites?.sous_type ?? b.type) === filterType)
-    .filter((b: any) =>
-      !search ||
-      b.localisation?.ville?.toLowerCase().includes(search.toLowerCase()) ||
-      b.localisation?.quartier?.toLowerCase().includes(search.toLowerCase()) ||
-      b.localisation?.arrondissement?.toLowerCase().includes(search.toLowerCase()) ||
-      b.description?.toLowerCase().includes(search.toLowerCase()),
-    );
+  const displayed = biens;
 
   return (
     <>
@@ -130,7 +145,7 @@ export default function AnnoncesPage() {
         <div className="immo-search-wrap">
           <SearchIcon />
           <input
-            placeholder="Filtrer par ville, quartier..."
+            placeholder="Ville, quartier, auteur ou n° d'annonce"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -157,14 +172,14 @@ export default function AnnoncesPage() {
               );
             })}
           </div>
-          {/* ── Filtre type (client-side, depuis les biens chargés) ── */}
-          {typeOptions.length > 1 && (
+          {/* ── Filtre type (côté serveur, sur toutes les pages) ── */}
+          {(
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
               <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--c-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginRight: 2 }}>Type</span>
-              {[{ key: '', label: 'Tous' }, ...typeOptions].map(opt => {
+              {TYPE_FILTER.map(opt => {
                 const active = filterType === opt.key;
                 return (
-                  <button key={opt.key} onClick={() => setFilterType(opt.key)} style={{
+                  <button key={opt.key} onClick={() => handleTypeChange(opt.key)} style={{
                     padding: '5px 13px', borderRadius: 20, fontSize: 12, fontWeight: active ? 700 : 500,
                     border: `1.5px solid ${active ? 'var(--c-blue)' : 'var(--c-border)'}`,
                     background: active ? 'var(--c-blue-solid)' : 'transparent',
@@ -192,7 +207,9 @@ export default function AnnoncesPage() {
             {displayed.map((b: any) => {
               const cover = b.photos?.find((p: any) => p.is_cover) ?? b.photos?.[0];
               const mod   = b.statut_moderation ?? 'en_attente';
-              const badge = MOD_BADGE[mod] ?? MOD_BADGE.en_attente;
+              const badge = mod === 'en_attente' && b.statut_medias === 'en_cours'
+                ? BADGE_PHOTOS_EN_COURS
+                : MOD_BADGE[mod] ?? MOD_BADGE.en_attente;
 
               return (
                 <div

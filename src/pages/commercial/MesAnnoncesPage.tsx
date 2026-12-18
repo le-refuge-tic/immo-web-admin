@@ -99,23 +99,23 @@ function ProprietaireInfoModal({ onConfirm, onClose }: {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div className="immo-form-field">
               <label className="immo-form-label" htmlFor="proprio-info-prenom">Prénom *</label>
-              <input className="immo-form-input" placeholder="Ex: Koffi" maxLength={100} value={valeurs.prenom} onChange={champ('prenom')} autoFocus {...v.propsChamp('prenom')} />
+              <input className="immo-form-input" placeholder="Ex: Koffi" maxLength={100} autoComplete="off" value={valeurs.prenom} onChange={champ('prenom')} autoFocus {...v.propsChamp('prenom')} />
               <ErreurChamp id={idErreur('proprio-info', 'prenom')} message={v.erreurs.prenom} />
             </div>
             <div className="immo-form-field">
               <label className="immo-form-label" htmlFor="proprio-info-nom">Nom *</label>
-              <input className="immo-form-input" placeholder="Ex: Adjovi" maxLength={100} value={valeurs.nom} onChange={champ('nom')} {...v.propsChamp('nom')} />
+              <input className="immo-form-input" placeholder="Ex: Adjovi" maxLength={100} autoComplete="off" value={valeurs.nom} onChange={champ('nom')} {...v.propsChamp('nom')} />
               <ErreurChamp id={idErreur('proprio-info', 'nom')} message={v.erreurs.nom} />
             </div>
           </div>
           <div className="immo-form-field">
             <label className="immo-form-label" htmlFor="proprio-info-telephone">Téléphone *</label>
-            <PhoneInput className="immo-form-input" indicatif value={valeurs.telephone} onChange={champ('telephone')} {...v.propsChamp('telephone')} />
+            <PhoneInput className="immo-form-input" indicatif autoComplete="off" value={valeurs.telephone} onChange={champ('telephone')} {...v.propsChamp('telephone')} />
             <ErreurChamp id={idErreur('proprio-info', 'telephone')} message={v.erreurs.telephone} />
           </div>
           <div className="immo-form-field">
             <label className="immo-form-label" htmlFor="proprio-info-email">Email (optionnel)</label>
-            <EmailInput className="immo-form-input" placeholder="proprio@email.com" value={valeurs.email} onChange={champ('email')} {...v.propsChamp('email')} />
+            <EmailInput className="immo-form-input" placeholder="proprio@email.com" autoComplete="off" value={valeurs.email} onChange={champ('email')} {...v.propsChamp('email')} />
             <ErreurChamp id={idErreur('proprio-info', 'email')} message={v.erreurs.email} />
           </div>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4 }}>

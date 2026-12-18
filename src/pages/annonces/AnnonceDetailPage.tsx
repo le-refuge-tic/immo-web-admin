@@ -18,6 +18,7 @@ import DialogueDecision, { type DecisionTexte } from './DialogueDecision';
 import { EmailInput, ErreurChamp, PhoneInput } from '../../shared/saisie/champs';
 import { idErreur, useValidation } from '../../shared/saisie/validation';
 import { schemaProprietaire } from '../../validation/schemas';
+import { libelleCour, libelleCuisine, libelleEau, libelleEcheance, libelleElectricite } from '../../utils/amenitesLabels';
 
 // ── Labels lisibles pour les champs amenites ────────────────────────────────
 const STANDING_LABELS: Record<string, string> = {
@@ -33,7 +34,7 @@ const AMENITE_FIELD_GROUPS = [
     title: 'Caractéristiques',
     fields: [
       { key: 'parking',          label: 'Parking',            fmt: (v: any, a: any) => v ? (a.parking_capacite ? `Oui — ×${a.parking_capacite}` : 'Oui') : 'Non' },
-      { key: 'cour',             label: 'Cour',               fmt: (v: any) => v ? 'Oui' : 'Non' },
+      { key: 'type_cour',        label: 'Cour',               fmt: (_v: unknown, a: Record<string, unknown>) => libelleCour(a) },
       { key: 'boyerie',          label: 'Boyerie',            fmt: (v: any) => v ? 'Oui' : 'Non' },
       { key: 'standing',         label: 'Standing',           fmt: (v: any, a: any) => STANDING_LABELS[v] ?? (v === 'autre' ? (a.standing_autre || 'Autre') : null) },
       { key: 'chambre_couloir',  label: 'Maison à couloir',   fmt: (v: any) => v == null ? null : (v ? 'Oui' : 'Non') },
@@ -43,9 +44,9 @@ const AMENITE_FIELD_GROUPS = [
   {
     title: 'Équipements',
     fields: [
-      { key: 'electricite_label', label: 'Électricité', fmt: (v: any) => v || null },
-      { key: 'eau_label',         label: 'Eau',         fmt: (v: any) => v || null },
-      { key: 'cuisine_label',     label: 'Cuisine',     fmt: (v: any) => v || null },
+      { key: 'electricite', label: 'Électricité', fmt: (_v: unknown, a: Record<string, unknown>) => libelleElectricite(a) },
+      { key: 'eau',         label: 'Eau',         fmt: (_v: unknown, a: Record<string, unknown>) => libelleEau(a) },
+      { key: 'cuisine',     label: 'Cuisine',     fmt: (_v: unknown, a: Record<string, unknown>) => libelleCuisine(a) },
     ],
   },
   {
@@ -61,7 +62,7 @@ const AMENITE_FIELD_GROUPS = [
         const v = _v;
         return v > 0 ? `${Number(v).toLocaleString('fr-FR')} FCFA` : '—';
       }},
-      { key: 'echeance_mois',        label: 'Échéance loyer',      fmt: (v: any) => v > 1 ? `${v} mois` : null },
+      { key: 'echeance_mois',        label: 'Échéance du loyer',   fmt: (_v: unknown, a: Record<string, unknown>) => libelleEcheance(a) },
     ],
   },
 ];
@@ -89,12 +90,18 @@ const STATUT_BIEN: any = {
   archive: 'Archivé',
 };
 
-const ROLE_LABELS: any = {
+const ROLE_LABELS: Record<string, string> = {
   prospect:     'Prospect',
   locataire:    'Locataire',
   proprietaire: 'Propriétaire',
   demarcheur:   'Démarcheur',
+  commercial:   'Commercial',
+  admin:        'Administrateur',
+  super_admin:  'Super admin',
 };
+
+/** Rôle lisible, quelle que soit la casse renvoyée par l'API (« SUPER_ADMIN »). */
+const libelleRole = (role?: string | null) => (role ? ROLE_LABELS[role.toLowerCase()] ?? role : '');
 
 function formatPrice(v: any) {
   return Number(v).toLocaleString('fr-FR');
@@ -594,7 +601,7 @@ export default function AnnonceDetailPage() {
                 <div>
                   <div className="detail-author-name">{bien.user.prenom} {bien.user.nom}</div>
                   <div className="detail-author-email">{bien.user.email}</div>
-                  <div className="detail-author-role">{ROLE_LABELS[bien.user.role_principal] ?? bien.user.role_principal}</div>
+                  <div className="detail-author-role">{libelleRole(bien.user.role_principal ?? bien.user.role)}</div>
                 </div>
               </div>
             </div>
@@ -686,7 +693,7 @@ export default function AnnonceDetailPage() {
                   {bien.approved_by.role_principal !== 'super_admin' && (
                     <div className="detail-author-email">{bien.approved_by.email}</div>
                   )}
-                  <div className="detail-author-role">{ROLE_LABELS[bien.approved_by.role_principal] ?? bien.approved_by.role_principal}</div>
+                  <div className="detail-author-role">{libelleRole(bien.approved_by.role_principal ?? bien.approved_by.role)}</div>
                   {bien.approved_at && (
                     <div style={{ fontSize: 11, color: 'var(--c-muted)', marginTop: 2 }}>
                       {new Date(bien.approved_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
