@@ -3,6 +3,7 @@ import { getMesVisites } from '../../api/getMesVisites';
 import { patchVisite } from '../../api/patchVisite';
 import { CalendarIcon, CheckCircleIcon } from '../../components/Icons';
 import { apiMessage } from '../../utils/apiMessage';
+import { estCreneauExpire } from '../../utils/creneauExpire';
 
 /* ─── Helpers ─────────────────────────────────────────────── */
 
@@ -21,7 +22,10 @@ const STATUT_BADGE: Record<string, { label: string; cls: string }> = {
   contre_proposee: { label: 'Contre-proposée',  cls: 'badge-warning'  },
   effectuee:       { label: 'Effectuée',        cls: 'badge-info'     },
   annulee:         { label: 'Annulée',          cls: 'badge-danger'   },
+  echouee:         { label: 'Non tenue',        cls: 'badge-danger'   },
 };
+
+const BADGE_EXPIRE = { label: 'Créneau expiré', cls: 'badge-danger' };
 
 function formatDate(iso: string) {
   if (!iso) return '—';
@@ -175,9 +179,10 @@ export default function MesVisitesPage() {
     act(() => patchVisite.effectuee(v.id), v.id);
   };
 
-  const badge = (v: any) => STATUT_BADGE[v.statut] ?? { label: v.statut, cls: 'badge-pending' };
+  const badge = (v: any) => (estCreneauExpire(v) ? BADGE_EXPIRE : STATUT_BADGE[v.statut] ?? { label: v.statut, cls: 'badge-pending' });
 
-  const countBy = (s: string) => visites.filter(v => v.statut === s).length;
+  // Un créneau expiré n'est plus « en attente » ni « contre-proposé » pour le commercial.
+  const countBy = (s: string) => visites.filter(v => v.statut === s && !estCreneauExpire(v)).length;
 
   const statCards = [
     {
@@ -316,7 +321,8 @@ export default function MesVisitesPage() {
               <tbody>
                 {visites.map((v: any) => {
                   const b = badge(v);
-                  const peutConfirmer = v.statut === 'en_attente';
+                  // Créneau passé : le serveur refuse la confirmation, il faut proposer une autre date.
+                  const peutConfirmer = v.statut === 'en_attente' && !estCreneauExpire(v);
                   const peutContreProposer = v.statut === 'en_attente' || v.statut === 'contre_proposee';
                   const peutEffectuee = v.statut === 'confirmee';
                   const peutAnnuler = !['annulee', 'effectuee'].includes(v.statut);
