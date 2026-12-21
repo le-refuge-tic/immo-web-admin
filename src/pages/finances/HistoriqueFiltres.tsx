@@ -19,6 +19,10 @@ interface Props {
   /** Clés imposées par l'onglet actif : affichées mais non modifiables. */
   verrouilles: (keyof FiltresHistorique)[];
   onChange: (periode: Periode, filtres: FiltresHistorique) => void;
+  /** Affiché dès que l'onglet, la période ou un filtre restreint la liste. */
+  reinitialisable: boolean;
+  /** Remet aussi l'onglet à « Tout » (plan 2.7). */
+  onReinitialiser: () => void;
 }
 
 const champ: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, color: 'var(--c-muted)', minWidth: 140 };
@@ -31,7 +35,7 @@ const entier = (v: string) => {
 };
 
 /** Barre de filtres repliable de l'historique des transactions. */
-export default function HistoriqueFiltres({ superAdmin, periode, filtres, verrouilles, onChange }: Props) {
+export default function HistoriqueFiltres({ superAdmin, periode, filtres, verrouilles, onChange, reinitialisable, onReinitialiser }: Props) {
   const [ouvert, setOuvert] = useState(Object.keys(filtres).length > 0);
   const maj = (f: Partial<FiltresHistorique>) => onChange(periode, { ...filtres, ...f });
   const verrou = (k: keyof FiltresHistorique) => verrouilles.includes(k);
@@ -61,8 +65,8 @@ export default function HistoriqueFiltres({ superAdmin, periode, filtres, verrou
           style={{ border: 'none', background: 'none', color: 'var(--c-blue)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
           {ouvert ? 'Masquer les filtres' : `Plus de filtres${actifs ? ` (${actifs})` : ''}`}
         </button>
-        {actifs > 0 && (
-          <button type="button" onClick={() => onChange('tout', {})}
+        {reinitialisable && (
+          <button type="button" onClick={onReinitialiser}
             style={{ border: 'none', background: 'none', color: 'var(--c-muted)', fontSize: 13, cursor: 'pointer', textDecoration: 'underline' }}>
             Réinitialiser
           </button>

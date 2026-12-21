@@ -39,7 +39,8 @@ export const TRI_PAR_DEFAUT: TriHistorique = { cle: 'date', ordre: 'desc' };
 export const TAILLE_PAGE = 20;
 
 export const PERIODES: { id: Periode; label: string }[] = [
-  { id: 'tout', label: 'Tout' },
+  // « Toutes dates » : « Tout » est déjà le nom de l'onglet sans restriction (plan 2.7).
+  { id: 'tout', label: 'Toutes dates' },
   { id: 'aujourdhui', label: 'Aujourd’hui' },
   { id: '7j', label: '7 derniers jours' },
   { id: 'mois', label: 'Mois en cours' },
@@ -93,6 +94,16 @@ export function ongletsPour(superAdmin: boolean): { id: Onglet; label: string }[
     { id: 'frais_visite', label: 'Frais de visite' },
     { id: 'autres', label: 'Autres paiements' },
   ];
+}
+
+/** Plan 2.7 — retour à l'état initial : onglet « Tout », toutes dates, aucun filtre ; le tri est gardé. */
+export function etatReinitialise(e: EtatHistorique): EtatHistorique {
+  return { onglet: 'tous', periode: 'tout', filtres: {}, tri: e.tri, page: 1 };
+}
+
+/** Vrai dès qu'un onglet, une période ou un filtre restreint la liste. */
+export function estReinitialisable(e: EtatHistorique): boolean {
+  return e.onglet !== 'tous' || e.periode !== 'tout' || Object.keys(nettoyer(e.filtres)).length > 0;
 }
 
 /** Filtres imposés par un onglet ; ils priment sur ceux de la barre de filtres. */
