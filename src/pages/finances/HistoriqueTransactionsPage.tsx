@@ -50,19 +50,21 @@ function Montant({ l }: { l: LigneHistorique }) {
 
 function Totaux({ page }: { page: PageHistorique }) {
   const t = page.totaux;
-  const carte = (label: string, valeur: string, couleur?: string) => (
+  const carte = (label: string, valeur: string, couleur?: string, perimetre?: string) => (
     <div className="mod-stat-card">
       <div>
         <div className="mod-stat-label">{label}</div>
         <div className="mod-stat-value" style={{ fontSize: 18, color: couleur }}>{valeur}</div>
+        {perimetre && <div style={{ fontSize: 11, color: 'var(--c-muted)', marginTop: 2 }}>{perimetre}</div>}
       </div>
     </div>
   );
   return (
     <div className="mod-stat-cards" style={{ marginBottom: 14 }}>
       {carte('Opérations', String(t.nombre))}
-      {carte('Entrées abouties', formatFcfa(t.entrees), 'var(--s-green)')}
-      {carte('Sorties abouties', formatFcfa(t.sorties), 'var(--s-red)')}
+      {/* Plan 2.6 : à ne pas comparer au « Total confirmé » de /finances (paiements clients seuls). */}
+      {carte('Entrées abouties', formatFcfa(t.entrees), 'var(--s-green)', 'Paiements + crédits des wallets (primes, parts, remboursements)')}
+      {carte('Sorties abouties', formatFcfa(t.sorties), 'var(--s-red)', 'Débits des wallets (retraits, régularisations)')}
       {carte('Solde net', `${t.net < 0 ? '−' : ''}${formatFcfa(Math.abs(t.net))}`)}
     </div>
   );
