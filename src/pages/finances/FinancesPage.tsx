@@ -60,8 +60,10 @@ export default function FinancesPage() {
   const [fvItems, setFvItems]           = useState([] as any[]);
   const [fvTotalEncaisse, setFvTotal]   = useState(0);
   const [fvCount, setFvCount]           = useState(0);
+  const [fvEncaisses, setFvEncaisses]   = useState(0);
   const [fvPage, setFvPage]             = useState(1);
   const [fvLoading, setFvLoading]       = useState(false);
+  const [fvError, setFvError]           = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -84,12 +86,17 @@ export default function FinancesPage() {
 
   const loadFraisVisite = useCallback(async () => {
     setFvLoading(true);
+    setFvError(false);
     try {
       const res = await getFraisVisite.list({ page: fvPage, limit: LIMIT });
       setFvItems(res.data);
       setFvCount(res.total);
-      setFvTotal(res.total_encaisse ?? 0);
-    } catch { /**/ } finally {
+      setFvTotal(Number(res.total_encaisse ?? 0));
+      setFvEncaisses(Number(res.nombre_encaisses ?? 0));
+    } catch {
+      // Plan recette 2.5 : une erreur ne doit plus s'afficher comme « 0 FCFA ».
+      setFvError(true);
+    } finally {
       setFvLoading(false);
     }
   }, [fvPage]);
@@ -166,10 +173,12 @@ export default function FinancesPage() {
             <div>
               <div className="mod-stat-label">Frais de visite (refuge)</div>
               <div className="mod-stat-value" style={{ fontSize: 20 }}>
-                {fmt(fvTotalEncaisse)} <span style={{ fontSize: 12, fontWeight: 400 }}>FCFA</span>
+                {fvError ? '—' : (
+                  <>{fmt(fvTotalEncaisse)} <span style={{ fontSize: 12, fontWeight: 400 }}>FCFA</span></>
+                )}
               </div>
               <div style={{ fontSize: 11, color: 'var(--c-muted)', marginTop: 2 }}>
-                {fvCount} paiement{fvCount > 1 ? 's' : ''}
+                {fvError ? 'Indisponible' : `${fvEncaisses} paiement${fvEncaisses > 1 ? 's' : ''} confirmé${fvEncaisses > 1 ? 's' : ''}`}
               </div>
             </div>
             <div className="mod-stat-icon"><TrendingUpIcon size={24} /></div>
@@ -191,8 +200,16 @@ export default function FinancesPage() {
 
         {/* ══ Frais de visite ══ */}
         <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--c-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>
-          Frais de visite encaissés — {fmt(fvTotalEncaisse)} FCFA
+          Frais de visite encaissés — {fvError ? '—' : `${fmt(fvTotalEncaisse)} FCFA`}
         </div>
+        {fvError && (
+          <div style={{ background: 'var(--t-red-bg)', border: '1px solid var(--t-red-bd)', borderRadius: 8, padding: '10px 16px', marginBottom: 8, fontSize: 13, color: 'var(--s-red)', fontWeight: 500 }}>
+            Erreur lors du chargement des frais de visite.{' '}
+            <button onClick={loadFraisVisite} style={{ background: 'none', border: 'none', color: 'var(--s-red)', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>
+              Réessayer
+            </button>
+          </div>
+        )}
 
         {/* Vue tableau frais (desktop) */}
         <div className="immo-card ut-desktop-only" style={{ padding: 0, overflow: 'hidden', marginBottom: 20, overflowX: 'auto' }}>
@@ -206,7 +223,7 @@ export default function FinancesPage() {
           {fvLoading ? (
             <div style={{ padding: '32px 20px', textAlign: 'center', color: 'var(--c-muted)' }}>Chargement…</div>
           ) : fvItems.length === 0 ? (
-            <div style={{ padding: '32px 20px', textAlign: 'center', color: 'var(--c-muted)' }}>Aucun frais de visite enregistré.</div>
+            <div style={{ padding: '32px 20px', textAlign: 'center', color: 'var(--c-muted)' }}>{fvError ? 'Liste indisponible.' : 'Aucun frais de visite enregistré.'}</div>
           ) : fvItems.map((t: any) => (
             <div className="mod-row" key={t.id} style={{ gridTemplateColumns: '1.2fr 1.2fr 1fr 1fr 1fr', minWidth: 560 }}>
               <div style={{ fontSize: 13 }}>{t.client ? `${t.client.prenom} ${t.client.nom}` : '—'}</div>
@@ -243,7 +260,7 @@ export default function FinancesPage() {
           {fvLoading ? (
             <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--c-muted)' }}>Chargement…</div>
           ) : fvItems.length === 0 ? (
-            <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--c-muted)', fontSize: 13 }}>Aucun frais de visite.</div>
+            <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--c-muted)', fontSize: 13 }}>{fvError ? 'Liste indisponible.' : 'Aucun frais de visite.'}</div>
           ) : fvItems.map((t: any) => (
             <div key={t.id} className="ut-card">
               <div className="ut-card-header">
