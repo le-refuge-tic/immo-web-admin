@@ -3,6 +3,8 @@ import { nomFichierExport } from '../api/historiqueApi';
 import {
   basculerTri,
   bornesPeriode,
+  estReinitialisable,
+  etatReinitialise,
   ecrireUrl,
   filtresEffectifs,
   jourBenin,
@@ -12,6 +14,7 @@ import {
   nombrePages,
   ongletsPour,
   peutVoirHistorique,
+  PERIODES,
   typesProposes,
   versParams,
   type EtatHistorique,
@@ -106,5 +109,28 @@ describe('divers', () => {
     expect(nomFichierExport('attachment; filename="historique-transactions-2026-11-17-10-00.xlsx"', 'xlsx'))
       .toBe('historique-transactions-2026-11-17-10-00.xlsx');
     expect(nomFichierExport(undefined, 'csv')).toBe('historique-transactions.csv');
+  });
+});
+
+describe('réinitialisation (plan recette 2.7)', () => {
+  it('remet onglet, période, filtres et page à zéro ; garde le tri', () => {
+    const avant = etat({
+      onglet: 'commerciaux', periode: '7j', page: 3,
+      filtres: { statut: 'confirme', montant_min: 500 },
+      tri: { cle: 'montant', ordre: 'asc' },
+    });
+    expect(etatReinitialise(avant)).toEqual(etat({ tri: { cle: 'montant', ordre: 'asc' } }));
+  });
+
+  it('proposée dès qu’un onglet, une période ou un filtre s’écarte de l’état initial', () => {
+    expect(estReinitialisable(etat())).toBe(false);
+    expect(estReinitialisable(etat({ page: 4, tri: { cle: 'montant', ordre: 'asc' } }))).toBe(false);
+    expect(estReinitialisable(etat({ onglet: 'moi' }))).toBe(true);
+    expect(estReinitialisable(etat({ periode: 'mois' }))).toBe(true);
+    expect(estReinitialisable(etat({ filtres: { sens: 'credit' } }))).toBe(true);
+  });
+
+  it('la période « Tout » ne se confond plus avec l’onglet « Tout »', () => {
+    expect(PERIODES.find(p => p.id === 'tout')?.label).toBe('Toutes dates');
   });
 });

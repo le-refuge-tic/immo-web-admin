@@ -11,6 +11,8 @@ import {
   dateHeureBenin,
   ecrireUrl,
   estAboutie,
+  estReinitialisable,
+  etatReinitialise,
   filtresEffectifs,
   filtresOnglet,
   libelle,
@@ -170,6 +172,8 @@ export default function HistoriqueTransactionsPage() {
           filtres={etat.filtres}
           verrouilles={verrouilles}
           onChange={(periode, filtres) => aller({ periode, filtres })}
+          reinitialisable={estReinitialisable(etat)}
+          onReinitialiser={() => setParams(ecrireUrl(etatReinitialise(etat)), { replace: true })}
         />
 
         {erreur && (
