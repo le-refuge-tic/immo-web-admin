@@ -105,6 +105,8 @@ export default function FinancesPage() {
 
   const totalPages = Math.ceil(total / LIMIT);
   const fvTotalPages = Math.ceil(fvCount / LIMIT);
+  // Plan 2.6 : paiements reçus des clients seulement, sans les mouvements internes des wallets.
+  const perimetre = `Paiements clients${filtreType ? ` · ${TYPE_LABELS[filtreType] ?? filtreType}` : ''}`;
   const fmt = (n: number) => n.toLocaleString('fr-FR');
 
   return (
@@ -150,6 +152,7 @@ export default function FinancesPage() {
               <div className="mod-stat-value" style={{ fontSize: 20 }}>
                 {fmt(totaux.confirme)} <span style={{ fontSize: 12, fontWeight: 400 }}>FCFA</span>
               </div>
+              <div style={{ fontSize: 11, color: 'var(--c-muted)', marginTop: 2 }}>{perimetre}</div>
             </div>
             <div className="mod-stat-icon"><TrendingUpIcon size={24} /></div>
           </div>
@@ -159,6 +162,7 @@ export default function FinancesPage() {
               <div className="mod-stat-value" style={{ fontSize: 20 }}>
                 {fmt(totaux.en_attente)} <span style={{ fontSize: 12, fontWeight: 400 }}>FCFA</span>
               </div>
+              <div style={{ fontSize: 11, color: 'var(--c-muted)', marginTop: 2 }}>{perimetre}</div>
             </div>
             <div className="mod-stat-icon"><CardIcon size={24} /></div>
           </div>
