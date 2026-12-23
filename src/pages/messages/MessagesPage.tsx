@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import { getMessages, markConvRead } from '../../api/getMessages';
+import { getMessages, marquerLue } from '../../api/getMessages';
 import { postMessage } from '../../api/postMessage';
 import { patchSlot } from '../../api/patchSlot';
 import { useAuth } from '../../context/AuthContext';
@@ -234,8 +234,11 @@ export default function MessagesPage() {
   const handleSelectConv = (id: number) => {
     setActiveId(id);
     setIsMobileThreadOpen(true);
-    markConvRead(id);
+    // Plan 2.14 : lecture enregistrée par le serveur, seulement si je participe à la conversation.
+    const conv = convs.find((c: any) => c.id === id);
+    if (!conv || me?.id == null || (conv.gestionnaire_id !== me.id && conv.client_id !== me.id)) return;
     setConvs(prev => prev.map((c: any) => c.id === id ? { ...c, unread_count: 0 } : c));
+    marquerLue(id).catch(() => { /* badge recalculé au prochain rafraîchissement */ });
   };
 
   const handleBackToList = () => {
