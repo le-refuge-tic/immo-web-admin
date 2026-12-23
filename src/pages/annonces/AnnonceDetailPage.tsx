@@ -692,18 +692,15 @@ export default function AnnonceDetailPage() {
             <div className="detail-card">
               <div className="detail-section-title">Approuvé par</div>
               <div className="detail-author-row">
+                {/* Plan 2.13 (décision du 23/12) : nom de l'approbateur, super admin compris. */}
                 <div className="detail-author-avatar">
-                  {bien.approved_by.role_principal === 'super_admin'
-                    ? 'SA'
-                    : `${bien.approved_by.prenom?.[0] ?? ''}${bien.approved_by.nom?.[0] ?? ''}`}
+                  {`${bien.approved_by.prenom?.[0] ?? ''}${bien.approved_by.nom?.[0] ?? ''}`.toUpperCase() || '?'}
                 </div>
                 <div>
                   <div className="detail-author-name">
-                    {bien.approved_by.role_principal === 'super_admin'
-                      ? 'Super Admin'
-                      : `${bien.approved_by.prenom ?? ''} ${bien.approved_by.nom ?? ''}`.trim()}
+                    {`${bien.approved_by.prenom ?? ''} ${bien.approved_by.nom ?? ''}`.trim() || bien.approved_by.email || '—'}
                   </div>
-                  {bien.approved_by.role_principal !== 'super_admin' && (
+                  {bien.approved_by.email && (
                     <div className="detail-author-email">{bien.approved_by.email}</div>
                   )}
                   <div className="detail-author-role">{libelleRole(bien.approved_by.role_principal ?? bien.approved_by.role)}</div>
