@@ -35,6 +35,8 @@ export default function UsersMgmtPage({ title, subtitle, roleFilter, emptyLabel 
 }) {
   const [users, setUsers]           = useState([] as any[]);
   const [total, setTotal]           = useState(0);
+  // Plan 2.16 : actifs et inactifs comptés par le serveur sur toute la liste filtrée.
+  const [compteurs, setCompteurs]   = useState<{ actifs: number; inactifs: number } | null>(null);
   const [loading, setLoading]       = useState(true);
   const [search, setSearch]         = useState('');
   const [actifFilter, setActifFilter] = useState('');
@@ -59,6 +61,7 @@ export default function UsersMgmtPage({ title, subtitle, roleFilter, emptyLabel 
       });
       setUsers(res.data);
       setTotal(res.total);
+      setCompteurs(typeof res.nb_actifs === 'number' ? { actifs: res.nb_actifs, inactifs: res.nb_inactifs ?? 0 } : null);
     } catch {
       // silently ignore
     } finally {
@@ -70,8 +73,9 @@ export default function UsersMgmtPage({ title, subtitle, roleFilter, emptyLabel 
   useEffect(() => { setPage(1); }, [search, actifFilter, roleFilter]);
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
-  const actifs     = users.filter((u: any) => u.actif).length;
-  const inactifs   = users.filter((u: any) => !u.actif).length;
+  // Repli sur la page affichée tant que le serveur ne fournit pas les compteurs.
+  const actifs     = compteurs?.actifs ?? users.filter((u: any) => u.actif).length;
+  const inactifs   = compteurs?.inactifs ?? users.filter((u: any) => !u.actif).length;
 
   const handleToggleActif = async (u: any) => {
     setToggleError('');
@@ -79,6 +83,8 @@ export default function UsersMgmtPage({ title, subtitle, roleFilter, emptyLabel 
     try {
       const updated = await patchAdminUser.update(u.id, { actif: !u.actif });
       setUsers(prev => prev.map((x: any) => x.id === u.id ? updated : x));
+      const delta = updated.actif === u.actif ? 0 : updated.actif ? 1 : -1;
+      setCompteurs(c => c && { actifs: c.actifs + delta, inactifs: c.inactifs - delta });
     } catch (err: any) {
       setToggleError(apiMessage(err) ?? 'Erreur');
     } finally {
@@ -93,6 +99,7 @@ export default function UsersMgmtPage({ title, subtitle, roleFilter, emptyLabel 
       await deleteAdminUser.byId(u.id);
       setUsers(prev => prev.filter((x: any) => x.id !== u.id));
       setTotal(t => t - 1);
+      setCompteurs(c => c && (u.actif ? { ...c, actifs: c.actifs - 1 } : { ...c, inactifs: c.inactifs - 1 }));
       setConfirmDeleteId(null);
     } catch (err: any) {
       setDeleteError(apiMessage(err) ?? 'Erreur');
