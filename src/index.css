@@ -4182,3 +4182,36 @@ body.lp-page #root { overflow: auto; }
 .not-found-text { margin: 0; font-size: 0.875rem; color: var(--c-muted); line-height: 1.6; }
 .not-found-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; margin-top: 0.5rem; }
 .not-found-actions .btn-submit { text-decoration: none; display: inline-flex; align-items: center; }
+
+/* Tableau de liste (visites, liaisons). Ces classes étaient utilisées sans aucun style. */
+.immo-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 0.8125rem; color: var(--c-text); }
+.immo-table th {
+  text-align: left; white-space: nowrap; padding: 0.75rem 1rem;
+  font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--c-muted); background: var(--c-surface-2); border-bottom: 1px solid var(--c-border);
+}
+.immo-table td { padding: 0.875rem 1rem; vertical-align: middle; border-bottom: 1px solid var(--c-border); }
+.immo-table tbody tr:last-child td { border-bottom: 0; }
+.immo-table tbody tr { transition: background-color 0.15s ease; }
+.immo-table tbody tr:hover { background: var(--c-surface-2); }
+
+.immo-badge {
+  display: inline-flex; align-items: center; white-space: nowrap;
+  padding: 0.2rem 0.625rem; border-radius: 999px; border: 1px solid var(--c-border);
+  font-size: 0.6875rem; font-weight: 700; color: var(--c-muted); background: var(--c-surface-2);
+}
+.immo-badge.badge-pending,
+.immo-badge.badge-warning { color: var(--s-yellow); background: var(--t-yellow-bg); border-color: var(--t-yellow-bd); }
+.immo-badge.badge-active  { color: var(--s-green); background: var(--t-green-bg); border-color: var(--t-green-bd); }
+.immo-badge.badge-info    { color: var(--s-blue); background: var(--t-blue-bg); border-color: var(--t-blue-bd); }
+.immo-badge.badge-danger  { color: var(--s-red); background: var(--t-red-bg); border-color: var(--t-red-bd); }
+
+.btn-table-action {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 2.25rem; height: 2.25rem; padding: 0 0.625rem; border-radius: 0.5rem;
+  border: 1px solid var(--c-border); background: var(--c-surface-2); color: var(--c-text);
+  font: inherit; font-weight: 700; cursor: pointer; transition: filter 0.15s ease, transform 0.15s ease;
+}
+.btn-table-action:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
+.btn-table-action:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-table-danger { color: var(--s-red); background: var(--t-red-bg); border-color: var(--t-red-bd); }
