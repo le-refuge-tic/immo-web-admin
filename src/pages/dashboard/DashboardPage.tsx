@@ -4,6 +4,8 @@ import { SearchIcon, CardIcon, UsersIcon, HomeIcon, AlertIcon } from '../../comp
 import { getAdminStats } from '../../api/getAdminStats';
 import { getMessages, getActiveCommercialIds } from '../../api/getMessages';
 
+const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+
 export default function DashboardPage() {
   const navigate = useNavigate();
   const [stats, setStats]             = useState(null as any);
@@ -45,8 +47,9 @@ export default function DashboardPage() {
     },
     {
       label:   'ANNONCES ACTIVES',
-      value:   stats ? stats.biens_approuves.toLocaleString('fr-FR') : '—',
-      badge:   stats ? `${stats.total_biens} total` : '',
+      // Plan 2.15 : annonces en ligne (approuvées, actives, hors gestion), pas tous les biens approuvés.
+      value:   stats ? (stats.biens_actifs ?? stats.biens_approuves).toLocaleString('fr-FR') : '—',
+      badge:   stats ? `${stats.total_biens} au total` : '',
       sign:    'pos',
       iconBg:  '#FFF7ED',
       icon:    <HomeIcon size={22} />,
@@ -66,7 +69,8 @@ export default function DashboardPage() {
     {
       label:   'PROPRIÉTAIRES & DÉMARCHEURS',
       value:   stats ? ((stats.proprietaires ?? 0) + (stats.demarcheurs ?? 0)).toLocaleString('fr-FR') : '—',
-      badge:   stats ? `${stats.locataires} locataires` : '',
+      // Plan 2.15 : le détail de la carte, pas le nombre de locataires.
+      badge:   stats ? `${pluriel(stats.proprietaires ?? 0, 'propriétaire')} · ${pluriel(stats.demarcheurs ?? 0, 'démarcheur')}` : '',
       sign:    'pos',
       iconBg:  '#F0FDF4',
       icon: (
