@@ -12,6 +12,7 @@ import { apiMessage } from '../../utils/apiMessage';
 import { ErreurChamp } from '../../shared/saisie/champs';
 import { idErreur, useValidation } from '../../shared/saisie/validation';
 import { schemaFraisModeration, schemaMotifRefus } from '../../validation/schemas';
+import { detailAModerer, totalAModerer } from '../../utils/fileModeration';
 
 const LIMIT = 10;
 const SEARCH_DEBOUNCE_MS = 350;
@@ -311,7 +312,8 @@ export default function ModerationPage() {
 
       <div className="immo-page">
         <div className="mod-kpis">
-          <div className="mod-kpi"><b>{stats?.en_attente ?? total}</b><span>en attente</span></div>
+          {/* Plan 2.17 : modifications en attente comprises, même total que le badge. */}
+          <div className="mod-kpi"><b>{stats ? totalAModerer(stats) : total}</b><span>{stats ? `à modérer (${detailAModerer(stats)})` : 'en attente'}</span></div>
           <div className="mod-kpi"><b>{aRisque}</b><span>sans photo ou description (cette page)</span></div>
           <div className="mod-kpi"><b>{stats?.traitees_7j ?? '—'}</b><span>traitées sur 7 jours</span></div>
           <div className="mod-kpi"><b>{stats?.rejete ?? '—'}</b><span>rejetées au total</span></div>

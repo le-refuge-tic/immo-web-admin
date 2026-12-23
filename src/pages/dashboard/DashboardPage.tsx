@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SearchIcon, CardIcon, UsersIcon, HomeIcon, AlertIcon } from '../../components/Icons';
 import { getAdminStats } from '../../api/getAdminStats';
+import { getAdminBien } from '../../api/getAdminBien';
+import { detailAModerer, totalAModerer, type StatsModeration } from '../../utils/fileModeration';
 import { getMessages } from '../../api/getMessages';
 
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
@@ -11,10 +13,12 @@ export default function DashboardPage() {
   const [stats, setStats]             = useState(null as any);
   const [statsError, setStatsError]   = useState(false);
   const [totalUnread, setTotalUnread] = useState(0);
+  const [moderation, setModeration]   = useState<StatsModeration | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     getAdminStats.get().then(setStats).catch(() => setStatsError(true));
+    getAdminBien.moderationStats().then(setModeration).catch(() => setModeration(null));
   }, []);
 
   useEffect(() => {
@@ -50,9 +54,10 @@ export default function DashboardPage() {
     },
     {
       label:   'EN ATTENTE MODÉRATION',
-      value:   stats ? stats.biens_en_attente.toLocaleString('fr-FR') : '—',
-      badge:   'À traiter',
-      sign:    stats && stats.biens_en_attente > 0 ? 'neg' : 'pos',
+      // Plan 2.17 : même total que le badge et la page Modération (modifications comprises).
+      value:   moderation ? totalAModerer(moderation).toLocaleString('fr-FR') : '—',
+      badge:   moderation ? detailAModerer(moderation) : 'À traiter',
+      sign:    totalAModerer(moderation) > 0 ? 'neg' : 'pos',
       iconBg:  '#FEF2F2',
       icon:    <AlertIcon size={22} />,
       iconColor: '#DC2626',
@@ -150,13 +155,13 @@ export default function DashboardPage() {
                 VOIR TOUT →
               </span>
             </div>
-            {stats && stats.biens_en_attente === 0 ? (
+            {moderation && totalAModerer(moderation) === 0 ? (
               <p style={{ color: 'var(--c-muted)', fontSize: 13, marginTop: 16 }}>
                 Aucune annonce en attente. Tout est à jour !
               </p>
             ) : (
               <div className="verif-more" style={{ marginTop: 16 }}>
-                {stats ? stats.biens_en_attente : '…'} annonce(s) en attente de validation
+                {moderation ? `${totalAModerer(moderation)} à valider (${detailAModerer(moderation)})` : '…'}
               </div>
             )}
           </div>

@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { io } from 'socket.io-client';
 import { getMessages, EVENEMENT_CONV_LUE } from '../api/getMessages';
-import { getAdminStats } from '../api/getAdminStats';
+import { getAdminBien } from '../api/getAdminBien';
+import { totalAModerer } from '../utils/fileModeration';
 import { getQuartiers } from '../api/getQuartiers';
 import { getMesBiens } from '../api/getMesBiens';
 import { compterATraiter } from '../utils/retraitStatut';
@@ -76,13 +77,14 @@ export function useSidebarBadges({ isAdmin, isCommercial, userId }: { isAdmin: b
   const loadAdmin = useCallback(async () => {
     if (!isAdmin) return;
     const [stats, quartiers, retraits, remboursements] = await Promise.allSettled([
-      getAdminStats.get(),
+      getAdminBien.moderationStats(),
       getQuartiers.lister('en_attente'),
       axios.get(`${BASE}/retraits/admin`, auth()),
       remboursementsAdmin.lister({ statut: 'a_rembourser', limit: 1 }),
     ]);
     const patch: Partial<SidebarBadges> = {};
-    if (stats.status === 'fulfilled') patch.moderation = stats.value?.biens_en_attente ?? 0;
+    // Plan 2.17 : nouvelles annonces + modifications en attente, comme la page Modération.
+    if (stats.status === 'fulfilled') patch.moderation = totalAModerer(stats.value);
     if (quartiers.status === 'fulfilled') patch.quartiers = Array.isArray(quartiers.value) ? quartiers.value.length : 0;
     if (retraits.status === 'fulfilled') {
       // Pastille = demandes à traiter par un administrateur (attente de fonds, anciennes demandes manuelles) :
