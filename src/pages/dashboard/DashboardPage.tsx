@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SearchIcon, CardIcon, UsersIcon, HomeIcon, AlertIcon } from '../../components/Icons';
 import { getAdminStats } from '../../api/getAdminStats';
-import { getMessages, getActiveCommercialIds } from '../../api/getMessages';
+import { getMessages } from '../../api/getMessages';
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -17,16 +17,8 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const load = () =>
-      getMessages.supervision().then(r => {
-        const activeIds = getActiveCommercialIds();
-        const convs: any[] = r.data ?? [];
-        const count = activeIds.size === 0
-          ? (r.total_unread ?? 0)
-          : convs
-              .filter((c: any) => !c.gestionnaire_id || activeIds.has(c.gestionnaire_id))
-              .reduce((s: number, c: any) => s + (c.unread_count ?? 0), 0);
-        setTotalUnread(count);
-      }).catch(() => {});
+      // Plan 2.14 : même chiffre que le badge « Suivi des échanges » (serveur).
+      getMessages.compteurs().then(c => setTotalUnread(c.supervision ?? 0)).catch(() => {});
     load();
     pollRef.current = setInterval(load, 20_000);
     return () => { if (pollRef.current) clearInterval(pollRef.current); };

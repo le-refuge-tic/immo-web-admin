@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { getMessages, markConvRead, getReadConvIds, setActiveCommercialIds } from '../../api/getMessages';
+import { getMessages } from '../../api/getMessages';
 import { supervisionApi } from '../../api/commercialSupervisionApi';
 import { getCommerciaux } from '../../api/getCommerciaux';
 import { getAdminUser } from '../../api/getAdminUser';
@@ -220,10 +220,6 @@ export default function SupervisionPage() {
   const [loadingPersonBiens, setLoadingPersonBiens] = useState(false);
   const [hoveredBienId, setHoveredBienId] = useState<number | null>(null);
 
-  /* — persistance lectures — */
-  const readConvIds          = useRef<Set<number>>(getReadConvIds());
-  const activeCommercialIdsRef = useRef<Set<number>>(new Set());
-
   /* — état conversation — */
   const [thread, setThread]         = useState<any[]>([]);
   const [loadingThread, setLoadingThread] = useState(false);
@@ -264,9 +260,6 @@ export default function SupervisionPage() {
     getCommerciaux.list()
       .then(data => {
         const list = Array.isArray(data) ? data : (data?.data ?? []);
-        const ids = list.map((c: any) => c.id);
-        activeCommercialIdsRef.current = new Set(ids);
-        setActiveCommercialIds(ids);
         setCommerciaux(list);
       })
       .catch(() => {})
@@ -287,16 +280,10 @@ export default function SupervisionPage() {
   const loadAllConvs = useCallback(async (quiet = false) => {
     if (!quiet) setLoadingLeft(true);
     try {
-      const res = await getMessages.supervision();
-      const data = res.data.map((c: any) =>
-        readConvIds.current.has(c.id) ? { ...c, unread_count: 0 } : c
-      );
-      const ids = activeCommercialIdsRef.current;
-      const total_unread = data
-        .filter((c: any) => !c.gestionnaire_id || ids.has(c.gestionnaire_id))
-        .reduce((s: number, c: any) => s + (c.unread_count ?? 0), 0);
-      setAllConvs(data);
-      setTotalUnread(total_unread);
+      // Plan 2.14 : total fourni par le serveur, identique au badge et au tableau de bord.
+      const [res, compteurs] = await Promise.all([getMessages.supervision(), getMessages.compteurs()]);
+      setAllConvs(res.data);
+      setTotalUnread(compteurs.supervision ?? 0);
     } catch { /**/ }
     finally { if (!quiet) setLoadingLeft(false); }
   }, []);
@@ -319,8 +306,7 @@ export default function SupervisionPage() {
     apiCall
       .then(data => {
         const list: any[] = Array.isArray(data) ? data : (data?.data ?? []);
-        const readIds = getReadConvIds();
-        setPersonConvs(list.map(c => readIds.has(c.id) ? { ...c, unread_count: 0 } : c));
+        setPersonConvs(list);
       })
       .catch(() => setPersonConvs([]))
       .finally(() => setLoadingPersonConvs(false));
@@ -393,18 +379,7 @@ export default function SupervisionPage() {
       setClaim(conv.id, adminName);
       syncClaims();
     }
-    markConvRead(conv.id);
-    readConvIds.current = new Set([...readConvIds.current, conv.id]);
-    setPersonConvs(prev => prev.map(c => c.id === conv.id ? { ...c, unread_count: 0 } : c));
-    setAllConvs(prev => {
-      const updated = prev.map(c => c.id === conv.id ? { ...c, unread_count: 0 } : c);
-      const ids = activeCommercialIdsRef.current;
-      const newTotal = updated
-        .filter((c: any) => !c.gestionnaire_id || ids.has(c.gestionnaire_id))
-        .reduce((s: number, c: any) => s + (c.unread_count ?? 0), 0);
-      setTotalUnread(newTotal);
-      return updated;
-    });
+    // Plan 2.14 : consulter une conversation supervisée ne la marque pas lue pour le commercial.
   }
 
   useEffect(() => { return () => { if (openConv) clearClaim(openConv.id); }; }, [openConv?.id]);
@@ -442,13 +417,14 @@ export default function SupervisionPage() {
   /* ── Données dérivées ── */
 
   const commercialUnread = useMemo(() => {
+    const ids = new Set(commerciaux.map((c: any) => c.id));
     const map: Record<number, number> = {};
     allConvs.forEach(c => {
-      if (c.gestionnaire_id && activeCommercialIdsRef.current.has(c.gestionnaire_id))
+      if (c.gestionnaire_id && ids.has(c.gestionnaire_id))
         map[c.gestionnaire_id] = (map[c.gestionnaire_id] ?? 0) + (c.unread_count ?? 0);
     });
     return map;
-  }, [allConvs]);
+  }, [allConvs, commerciaux]);
 
   const filteredCommerciaux = useMemo(() => {
     const q = search.toLowerCase();

@@ -2,7 +2,7 @@ import { remboursementsAdmin } from '../api/remboursementsAdmin';
 import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { io } from 'socket.io-client';
-import { getMessages, getActiveCommercialIds } from '../api/getMessages';
+import { getMessages, EVENEMENT_CONV_LUE } from '../api/getMessages';
 import { getAdminStats } from '../api/getAdminStats';
 import { getQuartiers } from '../api/getQuartiers';
 import { getMesBiens } from '../api/getMesBiens';
@@ -67,20 +67,9 @@ export function useSidebarBadges({ isAdmin, isCommercial, userId }: { isAdmin: b
   const set = useCallback((patch: Partial<SidebarBadges>) => setBadges(b => ({ ...b, ...patch })), []);
 
   const loadMessages = useCallback(() => {
-    getMessages.conversations().then(r => {
-      const convs: any[] = Array.isArray(r) ? r : (r.data ?? []);
-      set({ messages: convs.reduce((s: number, c: any) => s + (c.unread_count ?? 0), 0) });
-    }).catch(() => {});
-    if (!isAdmin) return;
-    getMessages.supervision().then(r => {
-      const activeIds = getActiveCommercialIds();
-      const convs: any[] = r.data ?? [];
-      const supervision = activeIds.size === 0
-        ? (r.total_unread ?? 0)
-        : convs
-            .filter((c: any) => !c.gestionnaire_id || activeIds.has(c.gestionnaire_id))
-            .reduce((s: number, c: any) => s + (c.unread_count ?? 0), 0);
-      set({ supervision });
+    // Plan 2.14 : un seul calcul, fait par le serveur sur toutes les conversations.
+    getMessages.compteurs().then(c => {
+      set({ messages: c.messages, ...(isAdmin ? { supervision: c.supervision ?? 0 } : {}) });
     }).catch(() => {});
   }, [isAdmin, set]);
 
@@ -134,14 +123,14 @@ export function useSidebarBadges({ isAdmin, isCommercial, userId }: { isAdmin: b
     document.addEventListener('visibilitychange', tick);
     window.addEventListener('online', tick);
     window.addEventListener(BADGES_REFRESH_EVENT, loadAll);
-    window.addEventListener('conv-read', loadMessages);
+    window.addEventListener(EVENEMENT_CONV_LUE, loadMessages);
     window.addEventListener('biens-seen', onBiensSeen);
     return () => {
       clearInterval(id);
       document.removeEventListener('visibilitychange', tick);
       window.removeEventListener('online', tick);
       window.removeEventListener(BADGES_REFRESH_EVENT, loadAll);
-      window.removeEventListener('conv-read', loadMessages);
+      window.removeEventListener(EVENEMENT_CONV_LUE, loadMessages);
       window.removeEventListener('biens-seen', onBiensSeen);
     };
   }, [loadAll, loadMessages, set]);
