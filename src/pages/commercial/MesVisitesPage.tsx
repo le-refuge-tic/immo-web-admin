@@ -264,7 +264,7 @@ export default function MesVisitesPage() {
       </div>
 
       {/* ── Filtres ── */}
-      <div style={{ display: 'flex', borderBottom: '2px solid var(--c-border)', gap: 0, overflowX: 'auto' }}>
+      <div style={{ display: 'flex', borderBottom: '2px solid var(--c-border)', gap: 0, overflowX: 'auto', overflowY: 'hidden' }}>
         {STATUTS.map(s => {
           const count = s.key ? countBy(s.key) : visites.length;
           const isActive = statut === s.key;
@@ -305,7 +305,7 @@ export default function MesVisitesPage() {
             </div>
           </div>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
+          <div style={{ overflowX: 'auto', borderRadius: 'inherit' }}>
             <table className="immo-table">
               <thead>
                 <tr>
